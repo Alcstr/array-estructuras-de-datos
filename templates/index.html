@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Structures</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script>
+        function revealResult(id) {
+            document.getElementById(id).style.display = 'block';
+            document.getElementById('btn-' + id).style.display = 'none';
+        }
+        
+        window.addEventListener("beforeunload", function() {
+            sessionStorage.setItem("scrollPosition", window.scrollY);
+        });
+
+        window.onload = function() {
+            var isPost = "{{ data.is_post }}";
+            if (isPost === "True") {
+                revealResult('acc1');
+                revealResult('acc2');
+                revealResult('ins');
+                revealResult('del');
+                revealResult('search1');
+                revealResult('search2');
+                
+                var scrollPos = sessionStorage.getItem("scrollPosition");
+                if (scrollPos !== null) {
+                    window.scrollTo({
+                        top: parseInt(scrollPos),
+                        behavior: 'smooth'
+                    });
+                }
+            }
+        };
+    </script>
+</head>
+<body>
+    <div class="container">
+        <h1>List Operations</h1>
+
+        <div class="card">
+            <h2 class="step-title">1. Declaration and initialization</h2>
+            <div class="result-row">
+                <div class="result-item">
+                    <div class="result-label">a. One-dimensional array (size 5):</div>
+                    <div class="code-block">{{ data.step1_1d }}</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">b. Two-dimensional array (size 3x3):</div>
+                    <div class="code-block">
+                        {% for row in data.step1_2d %}
+                            {{ row }}<br>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 class="step-title">2. Accessing elements</h2>
+            <div class="result-row">
+                <div class="result-item">
+                    <div class="result-label">a. Second element of the 1D array:</div>
+                    <button id="btn-acc1" class="apple-btn" onclick="revealResult('acc1')">Access Element</button>
+                    <div id="acc1" class="code-block" style="display: none; margin-top: 10px;">
+                        list_1d[1] &rarr; <span class="highlight">{{ data.acc_1d }}</span>
+                    </div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">b. Element at row 2, column 2 of the 2D array:</div>
+                    <button id="btn-acc2" class="apple-btn" onclick="revealResult('acc2')">Access Element</button>
+                    <div id="acc2" class="code-block" style="display: none; margin-top: 10px;">
+                        list_2d[1][1] &rarr; <span class="highlight">{{ data.acc_2d }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 class="step-title">3. Insertion and deletion</h2>
+            <div class="result-row">
+                <div class="result-item">
+                    <div class="result-label">a. Insert "Data Structure" at position 3:</div>
+                    <button id="btn-ins" class="apple-btn" onclick="revealResult('ins')">Insert Element</button>
+                    <div id="ins" class="code-block" style="display: none; margin-top: 10px;">
+                        list_1d.insert(3, "Data Structure")<br><br>
+                        <span class="muted">Result:</span><br>
+                        {{ data.step3_1d }}
+                    </div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">b. Delete element from 3rd row and 3rd col:</div>
+                    <button id="btn-del" class="apple-btn" style="background-color: #ff3b30;" onclick="revealResult('del')">Delete Element</button>
+                    <div id="del" class="code-block" style="display: none; margin-top: 10px;">
+                        del list_2d[2][2]<br><br>
+                        <span class="muted">Result:</span><br>
+                        {% for row in data.step3_2d %}
+                            {{ row }}<br>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 class="step-title">4. Searching for elements</h2>
+            <div class="result-row">
+                <div class="result-item">
+                    <div class="result-label">a. Search for "Data Structure" in 1D array:</div>
+                    <button id="btn-search1" class="apple-btn" onclick="revealResult('search1')">Search Keyword</button>
+                    <div id="search1" class="code-block" style="display: none; margin-top: 10px;">
+                        list_1d.index("Data Structure") &rarr; Index <span class="highlight">{{ data.idx_1d }}</span>
+                    </div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">b. Search for preferred value in 2nd row:</div>
+                    <button id="btn-search2" class="apple-btn" onclick="revealResult('search2')">Show Search</button>
+                    <div id="search2" style="display: none; margin-top: 10px;">
+                        <form class="search-form" method="POST" action="/">
+                            <input type="text" name="preferred_value" placeholder="Enter a number (4, 5, or 6)" class="apple-input" required>
+                            <button type="submit" class="apple-btn">Search</button>
+                        </form>
+                        
+                        {% if data.val_to_search != "" %}
+                            <div class="code-block mt-1">
+                                {% if data.search_error %}
+                                    <span class="error">{{ data.search_error }}</span>
+                                {% else %}
+                                    list_2d[1].index({{ data.val_to_search }}) &rarr; Index <span class="highlight">{{ data.idx_2d }}</span>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</body>
+</html>
